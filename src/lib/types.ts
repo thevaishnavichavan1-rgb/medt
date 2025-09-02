@@ -3,6 +3,7 @@ export interface Prescription {
   patientPhoneNumber: string;
   medicationName: string;
   dosage: string;
+  condition: string;
   times: string[];
   startDate: string; // ISO string
   endDate: string; // ISO string

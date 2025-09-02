@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Pill, Utensils, CheckCircle2, XCircle, Check, X } from 'lucide-react';
+import { Clock, Pill, Utensils, CheckCircle2, XCircle, Check, X, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -65,6 +65,10 @@ export default function MedicationCard({ dose, onStatusChange }: MedicationCardP
       </CardHeader>
       <CardContent>
         <div className="space-y-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Stethoscope className="h-4 w-4" />
+            <span>For: {prescription.condition}</span>
+          </div>
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             <span>Scheduled for {scheduledTime}</span>

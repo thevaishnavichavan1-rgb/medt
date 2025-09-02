@@ -45,11 +45,17 @@ export function EditPrescriptionDialog({ prescription, onUpdate, onOpenChange }:
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
+             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="medication" className="text-right">
                 Medication
               </Label>
               <Input id="medication" value={prescription.medicationName} disabled className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="condition" className="text-right">
+                Condition
+              </Label>
+              <Input id="condition" value={prescription.condition} disabled className="col-span-3" />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="dosage" className="text-right">

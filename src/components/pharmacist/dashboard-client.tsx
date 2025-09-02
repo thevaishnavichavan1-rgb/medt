@@ -38,6 +38,7 @@ export default function PharmacistDashboardClient({ initialPrescriptions }: { in
             <TableRow>
               <TableHead>Patient</TableHead>
               <TableHead>Medication</TableHead>
+              <TableHead>Condition</TableHead>
               <TableHead>Dosage</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
@@ -47,6 +48,7 @@ export default function PharmacistDashboardClient({ initialPrescriptions }: { in
               <TableRow key={p.id}>
                 <TableCell>{p.patientPhoneNumber}</TableCell>
                 <TableCell className="font-medium">{p.medicationName}</TableCell>
+                <TableCell>{p.condition}</TableCell>
                 <TableCell>{p.dosage}</TableCell>
                 <TableCell>
                   <Button variant="outline" size="sm" onClick={() => setSelectedPrescription(p)}>
