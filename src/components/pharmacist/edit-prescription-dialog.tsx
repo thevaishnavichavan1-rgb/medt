@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import type { Prescription } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Upload } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 const emptyPrescription: Omit<Prescription, 'id' | 'patientPhoneNumber'> = {
@@ -44,6 +44,7 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onSa
       ? initialPrescription 
       : { ...emptyPrescription, patientPhoneNumber: patientPhoneNumber || '' }
   );
+  const [isSaving, setIsSaving] = useState(false);
 
   const { toast } = useToast();
 
@@ -67,8 +68,9 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onSa
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSaving(true);
     // In a real app, you'd have more robust validation
     if (!prescription.patientPhoneNumber || !prescription.medicationName || !prescription.dosage || !prescription.condition) {
         toast({
@@ -76,16 +78,15 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onSa
             title: "Missing Information",
             description: "Please fill out all required fields.",
         });
+        setIsSaving(false);
         return;
     }
     
     // The `id` is handled by the parent component (either using existing or creating new)
-    onSave(mode === 'edit' ? { ...(initialPrescription as Prescription), ...prescription } : prescription);
+    await onSave(mode === 'edit' ? { ...(initialPrescription as Prescription), ...prescription } : prescription);
+    setIsSaving(false);
 
-    toast({
-        title: 'Success!',
-        description: `The prescription has been ${mode === 'edit' ? 'updated' : 'added'}.`,
-    });
+    // Toast is now handled by the parent component after the async operation.
   };
   
   const title = mode === 'edit' ? 'Edit Prescription' : 'Add New Prescription';
@@ -197,7 +198,10 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onSa
             </div>
           </div>
           <DialogFooter>
-            <Button type="submit">Save Changes</Button>
+            <Button type="submit" disabled={isSaving}>
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

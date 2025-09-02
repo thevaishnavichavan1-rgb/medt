@@ -1,3 +1,6 @@
+// This file is no longer the primary source of data,
+// as the app is now connected to Firebase Firestore.
+// It is kept for reference or potential fallback.
 import type { Prescription } from './types';
 
 const today = new Date();

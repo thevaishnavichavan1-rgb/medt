@@ -6,6 +6,7 @@ import type { Dose, Prescription } from '@/lib/types';
 import { useAppState } from '@/context/app-state-provider';
 import MedicationSchedule from '@/components/dashboard/medication-schedule';
 import DailySummary from '@/components/dashboard/daily-summary';
+import { Loader2 } from 'lucide-react';
 
 interface GroupedDoses {
   [key: string]: Dose[];
@@ -22,7 +23,7 @@ const getGreeting = (): string => {
 const CURRENT_PATIENT_PHONE = '+15551234567';
 
 export default function DashboardClient() {
-  const { prescriptions } = useAppState();
+  const { prescriptions, loading } = useAppState();
   const [doses, setDoses] = useState<Dose[]>([]);
   const [greeting, setGreeting] = useState('');
 
@@ -41,6 +42,7 @@ export default function DashboardClient() {
     const dailyDoses: Dose[] = [];
 
     patientPrescriptions.forEach((p: Prescription) => {
+      // Dates from firestore might be strings, ensure they are Date objects
       const startDate = new Date(p.startDate);
       const endDate = new Date(p.endDate);
       startDate.setHours(0, 0, 0, 0);
@@ -89,6 +91,14 @@ export default function DashboardClient() {
     ['Afternoon', '☀️'],
     ['Evening', '🌙'],
   ];
+
+  if (loading) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <Loader2 className="h-16 w-16 animate-spin text-primary" />
+          </div>
+      )
+  }
 
   return (
     <div className="container mx-auto max-w-4xl p-4 sm:p-6 md:p-8">
