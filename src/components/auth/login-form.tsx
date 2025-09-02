@@ -5,7 +5,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Phone, User, Pill } from 'lucide-react';
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { app } from '@/lib/firebase';
+import { auth } from "@/lib/firebase"; 
+import { app } from "@/lib/firebase";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,9 +16,6 @@ import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 type Role = 'patient' | 'pharmacist';
-
-// Initialize auth only on the client side
-const auth = getAuth(app);
 
 export function LoginForm({ className }: { className?: string }) {
   const [step, setStep] = useState<'role' | 'phone' | 'code'>('role');
@@ -33,17 +31,27 @@ export function LoginForm({ className }: { className?: string }) {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (step === 'phone' && !recaptchaVerifierRef.current && recaptchaContainerRef.current) {
-        const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
-            'size': 'invisible',
-            'callback': () => {
-                // reCAPTCHA solved, allow sign-in
-            }
-        });
-        recaptchaVerifierRef.current = verifier;
-    }
-  }, [step]);
+ useEffect(() => {
+  if (
+    step === "phone" &&
+    !recaptchaVerifierRef.current &&
+    recaptchaContainerRef.current
+  ) {
+    recaptchaVerifierRef.current = new RecaptchaVerifier(
+      auth,                          // 👈 pehla argument hamesha `auth`
+      recaptchaContainerRef.current, // 👈 dusra argument container div
+      {
+        size: "invisible",
+        callback: (response: any) => {
+          console.log("reCAPTCHA solved", response);
+        },
+      }
+    );
+    recaptchaVerifierRef.current.render();
+  }
+}, [step]);
+
+
   
   const handleRoleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -196,7 +204,7 @@ export function LoginForm({ className }: { className?: string }) {
                 minLength={6}
               />
             </div>
-            <Button type="submit" className="w-full" variant="accent" disabled={isLoading || code.length < 6}>
+            <Button type="submit" className="w-full" disabled={isLoading || code.length < 6}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>
