@@ -8,6 +8,7 @@ export interface Prescription {
   startDate: string; // ISO string
   endDate: string; // ISO string
   intakeInstruction: 'before-meal' | 'after-meal' | 'with-meal';
+  prescriptionPhotoUrl?: string; // Optional: URL or data URI of the prescription photo
 }
 
 export interface Dose {
