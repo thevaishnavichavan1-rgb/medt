@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { Dose } from '@/lib/types';
+import type { Dose, Prescription } from '@/lib/types';
 import { useAppState } from '@/context/app-state-provider';
 import MedicationSchedule from '@/components/dashboard/medication-schedule';
 import DailySummary from '@/components/dashboard/daily-summary';
@@ -18,10 +18,17 @@ const getGreeting = (): string => {
   return "Good Evening";
 };
 
+// In a real app, this would come from the signed-in user's context
+const CURRENT_PATIENT_PHONE = '+15551234567';
+
 export default function DashboardClient() {
   const { prescriptions } = useAppState();
   const [doses, setDoses] = useState<Dose[]>([]);
   const [greeting, setGreeting] = useState('');
+
+  const patientPrescriptions = useMemo(() => {
+    return prescriptions.filter(p => p.patientPhoneNumber === CURRENT_PATIENT_PHONE);
+  }, [prescriptions]);
   
   useEffect(() => {
     setGreeting(getGreeting());
@@ -33,7 +40,7 @@ export default function DashboardClient() {
 
     const dailyDoses: Dose[] = [];
 
-    prescriptions.forEach((p) => {
+    patientPrescriptions.forEach((p: Prescription) => {
       const startDate = new Date(p.startDate);
       const endDate = new Date(p.endDate);
       startDate.setHours(0, 0, 0, 0);
@@ -53,7 +60,7 @@ export default function DashboardClient() {
 
     dailyDoses.sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime));
     setDoses(dailyDoses);
-  }, [prescriptions]);
+  }, [patientPrescriptions]);
 
   const handleStatusChange = useCallback((doseId: string, status: 'taken' | 'missed') => {
     setDoses((currentDoses) =>

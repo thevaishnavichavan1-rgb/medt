@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Prescription } from '@/lib/types';
 import { useAppState } from '@/context/app-state-provider';
 import {
@@ -12,13 +12,16 @@ import {
 } from "@/components/ui/table";
 import { Button } from '../ui/button';
 import { EditPrescriptionDialog } from './edit-prescription-dialog';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Search } from 'lucide-react';
 import Image from 'next/image';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
 
 export default function PharmacistDashboardClient() {
   const { prescriptions, setPrescriptions } = useAppState();
   const [selectedPrescription, setSelectedPrescription] = useState<Prescription | null>(null);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [patientFilter, setPatientFilter] = useState('');
 
   const handleUpdate = (updatedPrescription: Prescription) => {
     setPrescriptions(prev => prev.map(p => p.id === updatedPrescription.id ? updatedPrescription : p));
@@ -31,23 +34,45 @@ export default function PharmacistDashboardClient() {
     setPrescriptions(prev => [...prev, prescriptionWithId]);
     setIsAddDialogOpen(false);
   }
+
+  const filteredPrescriptions = useMemo(() => {
+    if (!patientFilter) {
+      return []; // Show no prescriptions if no patient is selected
+    }
+    return prescriptions.filter(p => p.patientPhoneNumber.includes(patientFilter));
+  }, [prescriptions, patientFilter]);
   
   return (
     <div className="container mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 className="text-3xl font-bold tracking-tight text-accent sm:text-4xl">
             Patient Prescriptions
             </h1>
             <p className="mt-2 text-lg text-muted-foreground">
-            View, add, and manage patient prescriptions.
+            Search for a patient to view, add, or manage their prescriptions.
             </p>
         </div>
-        <Button onClick={() => setIsAddDialogOpen(true)}>
+        <Button onClick={() => setIsAddDialogOpen(true)} disabled={!patientFilter}>
             <PlusCircle className="mr-2" />
             Add Prescription
         </Button>
       </div>
+
+      <div className="mb-4 max-w-sm">
+        <Label htmlFor="patient-search">Search by Patient Phone Number</Label>
+        <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+                id="patient-search"
+                value={patientFilter}
+                onChange={(e) => setPatientFilter(e.target.value)}
+                placeholder="+1..."
+                className="pl-10"
+            />
+        </div>
+      </div>
+
       <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader>
@@ -61,7 +86,8 @@ export default function PharmacistDashboardClient() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {prescriptions.map((p) => (
+            {patientFilter && filteredPrescriptions.length > 0 ? (
+              filteredPrescriptions.map((p) => (
               <TableRow key={p.id}>
                 <TableCell>{p.patientPhoneNumber}</TableCell>
                 <TableCell className="font-medium">{p.medicationName}</TableCell>
@@ -87,7 +113,14 @@ export default function PharmacistDashboardClient() {
                   </Button>
                 </TableCell>
               </TableRow>
-            ))}
+            ))
+            ) : (
+                <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                        {patientFilter ? 'No prescriptions found for this patient.' : 'Enter a patient phone number to see prescriptions.'}
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
@@ -97,6 +130,7 @@ export default function PharmacistDashboardClient() {
           onSave={handleAdd}
           onOpenChange={setIsAddDialogOpen}
           mode="add"
+          patientPhoneNumber={patientFilter}
         />
       )}
 

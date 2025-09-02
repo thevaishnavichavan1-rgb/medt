@@ -18,8 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Upload } from 'lucide-react';
 import Image from 'next/image';
 
-const emptyPrescription: Omit<Prescription, 'id'> = {
-  patientPhoneNumber: '',
+const emptyPrescription: Omit<Prescription, 'id' | 'patientPhoneNumber'> = {
   medicationName: '',
   dosage: '',
   condition: '',
@@ -36,11 +35,14 @@ interface EditPrescriptionDialogProps {
   onSave: (prescription: Prescription | Omit<Prescription, 'id'>) => void;
   onOpenChange: (open: boolean) => void;
   mode: 'add' | 'edit';
+  patientPhoneNumber?: string; // Required for 'add' mode
 }
 
-export function EditPrescriptionDialog({ prescription: initialPrescription, onSave, onOpenChange, mode }: EditPrescriptionDialogProps) {
+export function EditPrescriptionDialog({ prescription: initialPrescription, onSave, onOpenChange, mode, patientPhoneNumber }: EditPrescriptionDialogProps) {
   const [prescription, setPrescription] = useState<Omit<Prescription, 'id'>>(
-    mode === 'edit' && initialPrescription ? initialPrescription : emptyPrescription
+    mode === 'edit' && initialPrescription 
+      ? initialPrescription 
+      : { ...emptyPrescription, patientPhoneNumber: patientPhoneNumber || '' }
   );
 
   const { toast } = useToast();
@@ -78,7 +80,7 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onSa
     }
     
     // The `id` is handled by the parent component (either using existing or creating new)
-    onSave(mode === 'edit' ? { ...initialPrescription, ...prescription } : prescription);
+    onSave(mode === 'edit' ? { ...(initialPrescription as Prescription), ...prescription } : prescription);
 
     toast({
         title: 'Success!',

@@ -7,6 +7,7 @@ const endDate = new Date();
 endDate.setDate(today.getDate() + 25);
 
 export const prescriptions: Prescription[] = [
+  // Patient 1: +15551234567
   {
     id: 'pre1',
     patientPhoneNumber: '+15551234567',
@@ -17,6 +18,7 @@ export const prescriptions: Prescription[] = [
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     intakeInstruction: 'after-meal',
+    prescriptionPhotoUrl: 'https://picsum.photos/seed/pre1/200/300',
   },
   {
     id: 'pre2',
@@ -28,6 +30,7 @@ export const prescriptions: Prescription[] = [
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     intakeInstruction: 'before-meal',
+    prescriptionPhotoUrl: 'https://picsum.photos/seed/pre2/200/300',
   },
   {
     id: 'pre3',
@@ -50,5 +53,29 @@ export const prescriptions: Prescription[] = [
     startDate: startDate.toISOString(),
     endDate: new Date(new Date().setDate(today.getDate() + 5)).toISOString(),
     intakeInstruction: 'with-meal',
+  },
+  // Patient 2: +15559876543
+  {
+    id: 'pre5',
+    patientPhoneNumber: '+15559876543',
+    medicationName: 'Sertraline',
+    dosage: '50 mg tablet',
+    condition: 'Depression',
+    times: ['09:00'],
+    startDate: startDate.toISOString(),
+    endDate: endDate.toISOString(),
+    intakeInstruction: 'with-meal',
+    prescriptionPhotoUrl: 'https://picsum.photos/seed/pre5/200/300',
+  },
+  {
+    id: 'pre6',
+    patientPhoneNumber: '+15559876543',
+    medicationName: 'Albuterol',
+    dosage: '90 mcg/actuation inhaler',
+    condition: 'Asthma',
+    times: ['08:00', '16:00'],
+    startDate: startDate.toISOString(),
+    endDate: endDate.toISOString(),
+    intakeInstruction: 'with-meal', // This may not be applicable for inhaler, but for demo purpose
   },
 ];
