@@ -13,7 +13,6 @@ import {
 import { Button } from '../ui/button';
 import { EditPrescriptionDialog } from './edit-prescription-dialog';
 import { PlusCircle, Search } from 'lucide-react';
-import Image from 'next/image';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 
@@ -77,11 +76,9 @@ export default function PharmacistDashboardClient() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Patient</TableHead>
               <TableHead>Medication</TableHead>
               <TableHead>Condition</TableHead>
               <TableHead>Dosage</TableHead>
-              <TableHead>Photo</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -89,24 +86,9 @@ export default function PharmacistDashboardClient() {
             {patientFilter && filteredPrescriptions.length > 0 ? (
               filteredPrescriptions.map((p) => (
               <TableRow key={p.id}>
-                <TableCell>{p.patientPhoneNumber}</TableCell>
                 <TableCell className="font-medium">{p.medicationName}</TableCell>
                 <TableCell>{p.condition}</TableCell>
                 <TableCell>{p.dosage}</TableCell>
-                <TableCell>
-                  {p.prescriptionPhotoUrl ? (
-                     <Image 
-                        src={p.prescriptionPhotoUrl}
-                        alt={`Prescription for ${p.medicationName}`}
-                        width={60}
-                        height={40}
-                        className="rounded-md object-cover"
-                        data-ai-hint="prescription photo"
-                      />
-                  ) : (
-                    <span className="text-xs text-muted-foreground">No Photo</span>
-                  )}
-                </TableCell>
                 <TableCell>
                   <Button variant="outline" size="sm" onClick={() => setSelectedPrescription(p)}>
                     Edit
@@ -116,7 +98,7 @@ export default function PharmacistDashboardClient() {
             ))
             ) : (
                 <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                    <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
                         {patientFilter ? 'No prescriptions found for this patient.' : 'Enter a patient phone number to see prescriptions.'}
                     </TableCell>
                 </TableRow>
