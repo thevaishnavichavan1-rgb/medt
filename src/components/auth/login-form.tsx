@@ -26,8 +26,8 @@ export function LoginForm({ className }: { className?: string }) {
       setIsLoading(false);
       setStep('code');
       toast({
-        title: 'Verification Code Sent',
-        description: 'A mock code has been "sent" to your phone.',
+        title: 'Verification Code',
+        description: 'This is a demo. Please enter any 6 digits to continue.',
       });
     }, 1000);
   };
@@ -53,7 +53,7 @@ export function LoginForm({ className }: { className?: string }) {
         <CardDescription>
           {step === 'phone'
             ? 'Enter your phone number to sign in.'
-            : `We've sent a code to ${phoneNumber}.`}
+            : `This is a demo. Enter any 6 digits to sign in.`}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -91,6 +91,7 @@ export function LoginForm({ className }: { className?: string }) {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
+                minLength={6}
               />
             </div>
             <Button type="submit" className="w-full" variant="accent" disabled={isLoading || code.length < 6}>
