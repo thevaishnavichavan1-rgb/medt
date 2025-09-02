@@ -33,12 +33,12 @@ const emptyPrescription: Omit<Prescription, 'id'> = {
 
 interface EditPrescriptionDialogProps {
   prescription?: Prescription;
-  onUpdate: (prescription: Prescription) => void;
+  onSave: (prescription: Prescription | Omit<Prescription, 'id'>) => void;
   onOpenChange: (open: boolean) => void;
   mode: 'add' | 'edit';
 }
 
-export function EditPrescriptionDialog({ prescription: initialPrescription, onUpdate, onOpenChange, mode }: EditPrescriptionDialogProps) {
+export function EditPrescriptionDialog({ prescription: initialPrescription, onSave, onOpenChange, mode }: EditPrescriptionDialogProps) {
   const [prescription, setPrescription] = useState<Omit<Prescription, 'id'>>(
     mode === 'edit' && initialPrescription ? initialPrescription : emptyPrescription
   );
@@ -78,7 +78,7 @@ export function EditPrescriptionDialog({ prescription: initialPrescription, onUp
     }
     
     // The `id` is handled by the parent component (either using existing or creating new)
-    onUpdate(prescription as Prescription);
+    onSave(mode === 'edit' ? { ...initialPrescription, ...prescription } : prescription);
 
     toast({
         title: 'Success!',

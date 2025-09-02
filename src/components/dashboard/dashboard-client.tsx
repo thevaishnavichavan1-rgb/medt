@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { Prescription, Dose } from '@/lib/types';
+import type { Dose } from '@/lib/types';
+import { useAppState } from '@/context/app-state-provider';
 import MedicationSchedule from '@/components/dashboard/medication-schedule';
 import DailySummary from '@/components/dashboard/daily-summary';
 
@@ -17,7 +18,8 @@ const getGreeting = (): string => {
   return "Good Evening";
 };
 
-export default function DashboardClient({ prescriptions }: { prescriptions: Prescription[] }) {
+export default function DashboardClient() {
+  const { prescriptions } = useAppState();
   const [doses, setDoses] = useState<Dose[]>([]);
   const [greeting, setGreeting] = useState('');
   
