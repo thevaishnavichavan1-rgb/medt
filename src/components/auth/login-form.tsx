@@ -1,8 +1,11 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Phone, User, Pill } from 'lucide-react';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
+import { app } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,50 +16,95 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 type Role = 'patient' | 'pharmacist';
 
+// Initialize auth only on the client side
+const auth = getAuth(app);
+
 export function LoginForm({ className }: { className?: string }) {
   const [step, setStep] = useState<'role' | 'phone' | 'code'>('role');
   const [role, setRole] = useState<Role>('patient');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
+  const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
+
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (step === 'phone' && !recaptchaVerifierRef.current && recaptchaContainerRef.current) {
+        const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+            'size': 'invisible',
+            'callback': () => {
+                // reCAPTCHA solved, allow sign-in
+            }
+        });
+        recaptchaVerifierRef.current = verifier;
+    }
+  }, [step]);
   
   const handleRoleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStep('phone');
   }
 
-  const handleSendCode = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSendCode = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!recaptchaVerifierRef.current) {
+        toast({ variant: 'destructive', title: 'Error', description: 'reCAPTCHA not initialized. Please refresh.' });
+        return;
+    }
     setIsLoading(true);
-    // Mock sending code
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const result = await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifierRef.current);
+      setConfirmationResult(result);
       setStep('code');
       toast({
-        title: 'Verification Code',
-        description: 'This is a demo. Please enter any 6 digits to continue.',
+        title: 'Verification Code Sent',
+        description: 'Please check your phone for the code.',
       });
-    }, 1000);
+    } catch (error) {
+      console.error("SMS Error:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Error Sending Code',
+        description: 'Could not send verification code. Please check the phone number and try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSignIn = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!confirmationResult) {
+        toast({ variant: 'destructive', title: 'Error', description: 'No confirmation context. Please try sending the code again.' });
+        return;
+    }
     setIsLoading(true);
-    // Mock sign-in
-    setTimeout(() => {
-      setIsLoading(false);
-      toast({
-        title: 'Login Successful',
-        description: `Welcome! Redirecting to your ${role} dashboard.`,
-      });
-      if (role === 'pharmacist') {
-        router.push('/pharmacist');
-      } else {
-        router.push('/dashboard');
-      }
-    }, 1000);
+    try {
+        await confirmationResult.confirm(code);
+        toast({
+            title: 'Login Successful',
+            description: `Welcome! Redirecting to your ${role} dashboard.`,
+        });
+        if (role === 'pharmacist') {
+            router.push('/pharmacist');
+        } else {
+            router.push('/dashboard');
+        }
+    } catch (error) {
+        console.error("Sign In Error:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Invalid Code',
+            description: 'The code you entered is incorrect. Please try again.',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   const renderContent = () => {
@@ -117,6 +165,7 @@ export function LoginForm({ className }: { className?: string }) {
                 />
               </div>
             </div>
+            <div ref={recaptchaContainerRef}></div>
             <Button type="submit" className="w-full" disabled={isLoading || !phoneNumber}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Send Code
@@ -176,8 +225,8 @@ export function LoginForm({ className }: { className?: string }) {
   const getDescription = () => {
      switch(step) {
       case 'role': return "Are you a patient or a pharmacist?";
-      case 'phone': return "Enter your phone number to sign in.";
-      case 'code': return `This is a demo. Enter any 6 digits to sign in.`;
+      case 'phone': return "Enter your phone number to receive a verification code.";
+      case 'code': return `Enter the 6-digit code sent to ${phoneNumber}.`;
       default: return "";
     }
   }
